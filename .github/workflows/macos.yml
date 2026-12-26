@@ -27,7 +27,16 @@ jobs:
         timeout-minutes: 10 # a Keychain access dialog would otherwise wait for a click forever
         run: |
           cargo build -p rebro
+          # a throwaway default keychain: its password is known, so the test can let rebro read its items
+          export REBRO_E2E_KEYCHAIN_PASSWORD=rebro-e2e
+          kc="$RUNNER_TEMP/rebro-e2e.keychain-db"
+          security create-keychain -p "$REBRO_E2E_KEYCHAIN_PASSWORD" "$kc"
+          security set-keychain-settings "$kc"
+          security unlock-keychain -p "$REBRO_E2E_KEYCHAIN_PASSWORD" "$kc"
+          security list-keychains -d user -s "$kc" login.keychain-db
+          security default-keychain -d user -s "$kc"
           bash tests/e2e-credential.sh target/debug/rebro
+          security default-keychain -d user -s login.keychain-db
       - name: install.sh (release CLI + rebro.app)
         timeout-minutes: 25
         run: |

@@ -2,6 +2,7 @@
 name = "rebro"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 description = "One place for GitHub, GitLab, Codeberg/Forgejo and Gitea accounts: persistent tokens, git credential helper, gh/glab sync, TUI"
 
 [[bin]]

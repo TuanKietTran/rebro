@@ -47,6 +47,12 @@ put() {
     # -A: items made by `security` are otherwise readable only by `security`; rebro reading them would
     # raise a Keychain "allow access?" dialog, which blocks forever on a headless runner. Fake tokens only.
     security add-generic-password -U -A -s rebro-e2e -a "$1" -w "$2" >/dev/null
+    # -A is not enough: the item's partition list still only admits `security`. In CI (throwaway keychain,
+    # password known) also admit this rebro build by its code hash, so no dialog appears.
+    if [ -n "${REBRO_E2E_KEYCHAIN_PASSWORD:-}" ]; then
+      security set-generic-password-partition-list -S "apple-tool:,apple:,cdhash:$CDHASH" \
+        -s rebro-e2e -a "$1" -k "$REBRO_E2E_KEYCHAIN_PASSWORD" >/dev/null
+    fi
   else
     printf %s "$2" | secret-tool store --label="$1" service rebro-e2e username "$1"
   fi
@@ -60,6 +66,9 @@ del() {
 }
 cleanup() { for k in $KEYS; do del "$k"; done; rm -rf "$TMP"; }
 trap cleanup EXIT
+if [ -n "${REBRO_E2E_KEYCHAIN_PASSWORD:-}" ]; then
+  CDHASH=$(codesign -dvvv "$EXE" 2>&1 | sed -n 's/^CDHash=//p')
+fi
 for k in $KEYS; do put "$k" "$(secret_for "$k")"; done
 
 "$EXE" sync

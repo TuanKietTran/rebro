@@ -2,6 +2,7 @@
 name = "rebro-gui"
 version.workspace = true
 edition = "2024"
+license.workspace = true
 description = "rebro desktop UI (GPUI via gpui-kit)"
 
 [[bin]]
